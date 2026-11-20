@@ -12,6 +12,8 @@ const routes = {
   "/registro/personal": () => import("./pages/auth.js").then((m) => m.registerStaff),
   "/plataforma/registro": () => import("./pages/auth.js").then((m) => m.registerOwner),
   "/app": () => import("./pages/app.js").then((m) => m.app),
+  "/encuesta": () => import("./pages/survey.js").then((m) => m.surveyStudent),
+  "/encuesta/panel": () => import("./pages/survey.js").then((m) => m.surveyPanel),
 };
 
 const main = () => document.getElementById("main");
@@ -56,6 +58,8 @@ export function paintNav() {
   const nav = document.getElementById("nav");
   const path = location.pathname;
   const a = (href, text) => h("a", { class: "nav-a", href, "data-link": "", "aria-current": path === href ? "page" : null }, text);
+  document.body.classList.toggle("is-survey", path.startsWith("/encuesta"));
+  if (path.startsWith("/encuesta")) { mount(nav); return; }
   if (state.session) {
     mount(nav,
       state.ctx && state.ctx.institution ? h("span", { class: "chip", title: state.ctx.institution.name }, state.ctx.institution.name) : null,
