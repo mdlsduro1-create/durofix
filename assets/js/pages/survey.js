@@ -519,11 +519,26 @@ export async function surveyPanel(root) {
   async function projector() {
     const svg = await makeQr("big");
     const count = h("span", { class: "num" }, String(R.total));
-    const close = () => { clearInterval(t); ov.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ov = h("div", { class: "proj", role: "dialog", "aria-label": "QR en pantalla completa" },
-      h("button", { type: "button", class: "btn soft sm proj-x", onclick: close }, "Salir"),
-      h("div", { class: "proj-in" },
+    let t = null, closed = false;
+    const onKey = (e) => { if (e.key === "Escape" || e.key === "Esc") close(); };
+    // Si el navegador sale de pantalla completa (Esc, gesto o botón del sistema), también se cierra el modo proyector.
+    const onFs = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) close(); };
+    function close() {
+      if (closed) return;
+      closed = true;
+      if (t) clearInterval(t);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("webkitfullscreenchange", onFs);
+      ov.remove();
+      try {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+      } catch { /* nada que cerrar */ }
+    }
+    const ov = h("div", { class: "proj", role: "dialog", "aria-modal": "true", "aria-label": "QR en pantalla completa" },
+      h("button", { type: "button", class: "btn proj-x", onclick: close }, "✕ Salir"),
+      h("div", { class: "proj-in", onclick: (e) => e.stopPropagation() },
         h("div", { class: "proj-qr" }, svg),
         h("div", { class: "proj-side" },
           logo(),
@@ -531,16 +546,24 @@ export async function surveyPanel(root) {
           h("p", { class: "lede" }, R.title),
           h("p", { class: "proj-hint" }, "Es anónima: nadie sabrá qué respondiste."),
           h("div", { class: "proj-count" }, count, h("span", null, "respuestas")),
-          h("p", { class: "small" }, "Código: ", h("b", { class: "mono" }, R.code)))));
+          h("p", { class: "small" }, "Código: ", h("b", { class: "mono" }, R.code)),
+          h("p", { class: "tiny muted" }, "Para salir: botón Salir o tecla Esc"))));
     document.body.appendChild(ov);
     document.addEventListener("keydown", onKey);
-    try { await ov.requestFullscreen?.(); } catch { /* pantalla completa opcional */ }
-    const t = setInterval(async () => {
+    t = setInterval(async () => {
       if (!ov.isConnected) { clearInterval(t); return; }
       if (await reload(true)) {
         if (count.textContent !== String(R.total)) { count.textContent = String(R.total); count.classList.remove("bump"); void count.offsetWidth; count.classList.add("bump"); }
       }
     }, 5000);
+    try {
+      const fs = ov.requestFullscreen ? ov.requestFullscreen() : ov.webkitRequestFullscreen?.();
+      if (fs && fs.then) await fs.catch(() => {});
+      if (!closed && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        document.addEventListener("fullscreenchange", onFs);
+        document.addEventListener("webkitfullscreenchange", onFs);
+      }
+    } catch { /* pantalla completa opcional */ }
   }
 
   mount(root, h("section", { class: "view survey-panel" },

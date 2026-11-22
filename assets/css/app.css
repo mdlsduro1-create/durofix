@@ -579,7 +579,8 @@ tr.prot td { color: var(--muted); font-style: italic; }
 .hbar .ht i.sym { background: var(--bad); }
 .codebox { font-family: ui-monospace, monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--brand); }
 .proj { position: fixed; inset: 0; z-index: 1000; background: var(--bg, #fff); display: flex; align-items: center; justify-content: center; padding: 4vmin; }
-.proj-x { position: absolute; top: 16px; right: 16px; }
+.proj-x { position: absolute; top: 16px; right: 16px; z-index: 5; }
+.proj-in { position: relative; z-index: 1; }
 .proj-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 5vmin; align-items: center; width: 100%; max-width: 1400px; }
 .proj-qr .qr-svg.big { width: 100%; max-width: 78vh; }
 .proj-side { display: flex; flex-direction: column; gap: 2vmin; }
