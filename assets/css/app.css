@@ -837,3 +837,7 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   body::before, .orb-star, .orb-star .orb-ic, .splash-name, .splash-tag, .splash-bar i { animation: none !important; }
 }
+/* sin burbuja: solo la estrella blanca brillando */
+.orb-star { background: none !important; border: 0 !important; box-shadow: none !important; }
+.orb-star .orb-shine { display: none; }
+.orb-star .orb-ic { width: 72%; height: 72%; filter: drop-shadow(0 0 14px rgba(255, 255, 255, .9)) drop-shadow(0 0 34px rgba(160, 135, 255, .75)); }
