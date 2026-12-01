@@ -51,6 +51,20 @@ const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const level = (v) => (v >= 3.5 ? "estable" : v >= 2.7 ? "atencion" : "alerta");
 const LVN = { estable: "Estable", atencion: "Atención", alerta: "Alerta" };
 const logo = () => h("div", { class: "survey-logo" }, star(), "PULSO");
+// Burbuja de vidrio con la estrella blanca de PULSO.
+const orb = (cls = "") => h("div", { class: "orb-star " + cls, "aria-hidden": "true" }, h("span", { class: "orb-shine" }), star("orb-ic"));
+
+// Pantalla de carga tipo app: burbuja, nombre y barra de progreso.
+function splash(root, text) {
+  const el = h("section", { class: "splash" },
+    orb("big"),
+    h("div", { class: "splash-name" }, "PULSO"),
+    h("p", { class: "splash-tag" }, "Escuchar a cada curso, sin exponer a nadie."),
+    h("div", { class: "splash-bar" }, h("i")),
+    h("p", { class: "splash-txt" }, text));
+  mount(root, el);
+  return el;
+}
 
 // =====================================================================
 // Estudiante
@@ -60,7 +74,10 @@ export async function surveyStudent(root) {
   const code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
   if (!code) return askCode(root);
   let info = null;
+  splash(root, "Preparando tu encuesta...");
+  const minWait = new Promise((r) => setTimeout(r, 1400));
   try { info = await call("qs_public", { p_code: code }); } catch { info = null; }
+  await minWait;
   if (!info) return screen(root, "No encontramos esta encuesta", "Revisa el enlace o vuelve a escanear el código QR.");
   if (!info.is_open) return screen(root, "La encuesta no está abierta", "Todavía no empezó o ya terminó. Si crees que es un error, avisa a tu profesor o profesora.");
 
@@ -93,8 +110,8 @@ export async function surveyStudent(root) {
       try { already = localStorage.getItem(doneKey(code)) === "1"; } catch { /* sin almacenamiento */ }
       const mins = (info.ask_gad ? 2 : 0) + 1;
       mount(card,
-        logo(),
-        h("h1", { class: "sm" }, info.title),
+        orb("intro"),
+        h("h1", { class: "sm center" }, info.title),
         info.institution ? h("p", { class: "lede" }, info.institution) : null,
         info.intro ? h("p", { class: "ink2" }, info.intro) : null,
         h("div", { class: "survey-badges" }, h("span", null, "Anónima"), h("span", null, `${mins} a ${mins + 1} minutos`), h("span", null, "Voluntaria")),

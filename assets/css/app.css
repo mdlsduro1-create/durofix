@@ -767,3 +767,73 @@ a { color: #fff; }
 }
 @media print { .stars, .fx-star { display: none !important; } html, body { background: #fff !important; color: #000; } }
 main, .foot { position: relative; z-index: 1; }
+
+/* =====================================================================
+   Estilo "app": luz morada de ambiente, burbuja de vidrio con la estrella,
+   tarjetas de vidrio con brillo arriba. Texto y estrella siempre blancos.
+   ===================================================================== */
+html, body { background: #05040b !important; }
+body::before {
+  content: ""; position: fixed; inset: -10%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 15% 0%, rgba(124, 92, 255, .32), transparent 70%),
+    radial-gradient(50% 35% at 100% 100%, rgba(124, 92, 255, .26), transparent 70%),
+    radial-gradient(40% 25% at 50% 55%, rgba(80, 60, 200, .12), transparent 70%);
+  animation: ambient 14s ease-in-out infinite alternate;
+}
+@keyframes ambient { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-2%, 2%, 0) scale(1.06); } }
+
+.card, .survey-card, .kpi, .live-tile, .tabs, .sw-row, .t-wrap {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03) 40%, rgba(20, 16, 48, .35)) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 30px rgba(124, 92, 255, .06), 0 30px 60px -30px rgba(0, 0, 0, .9) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+}
+.survey-opt, .mood, .chips .chip-t, .input, .survey-badges span {
+  background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+}
+.btn, .btn.soft, .btn.ghost { border-radius: 16px; }
+.btn.big, .btn.block.big {
+  background: linear-gradient(180deg, rgba(150, 125, 255, .95), rgba(108, 78, 240, .95)) !important; color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 14px 34px -12px rgba(124, 92, 255, .85) !important;
+}
+.tabs button[aria-selected="true"], .chip-t[aria-pressed="true"], .survey-opt[aria-pressed="true"], .mood[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(150, 125, 255, .95), rgba(108, 78, 240, .95)) !important; color: #fff !important;
+  border-color: rgba(255, 255, 255, .35) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 26px -12px rgba(124, 92, 255, .9) !important;
+}
+.mood[aria-pressed="true"] small { color: #fff !important; }
+.survey-bar i { background: linear-gradient(90deg, rgba(150, 125, 255, .6), #fff); box-shadow: 0 0 14px rgba(160, 135, 255, .9); }
+
+/* burbuja de vidrio con la estrella */
+.orb-star {
+  position: relative; width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 50% 60%, rgba(124, 92, 255, .55), rgba(60, 40, 160, .35) 60%, rgba(20, 14, 60, .6));
+  border: 1px solid rgba(255, 255, 255, .45);
+  box-shadow: inset 0 -10px 24px rgba(0, 0, 0, .35), inset 0 6px 16px rgba(255, 255, 255, .25), 0 0 40px rgba(124, 92, 255, .55), 0 20px 40px -20px rgba(0, 0, 0, .9);
+  display: flex; align-items: center; justify-content: center;
+  animation: orbIn 1s cubic-bezier(.3, 1.4, .5, 1) both, orbFloat 5s ease-in-out 1s infinite;
+}
+.orb-star.big { width: 150px; height: 150px; }
+.orb-star .orb-ic { width: 44%; height: 44%; fill: #fff !important; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)); animation: starSpin 9s linear infinite; }
+.orb-star .orb-shine { position: absolute; top: 9%; left: 18%; width: 38%; height: 20%; border-radius: 50%; background: rgba(255, 255, 255, .55); filter: blur(4px); transform: rotate(-24deg); }
+@keyframes orbIn { from { transform: scale(.2); opacity: 0; filter: blur(12px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes orbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes starSpin { 0%, 70% { transform: rotate(0); } 85% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg); } }
+.orb-star.intro ~ .lede, .orb-star.intro ~ .survey-badges { text-align: center; justify-content: center; }
+
+/* pantalla de carga */
+.splash { min-height: 72vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px 16px; }
+.splash-name { font-family: var(--font-head); font-weight: 700; font-size: clamp(40px, 11vw, 64px); letter-spacing: 10px; color: #fff; margin-top: 14px; text-shadow: 0 0 30px rgba(160, 135, 255, .6); animation: glassIn .9s .25s cubic-bezier(.2, .8, .2, 1) both; }
+.splash-tag { color: rgba(255, 255, 255, .75); font-size: 15px; animation: glassIn .9s .4s cubic-bezier(.2, .8, .2, 1) both; }
+.splash-bar { width: min(220px, 60vw); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-top: 34px; }
+.splash-bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: linear-gradient(90deg, rgba(150, 125, 255, .2), #fff); box-shadow: 0 0 12px rgba(160, 135, 255, 1); animation: load 1.3s ease-in-out infinite; }
+@keyframes load { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+.splash-txt { color: rgba(255, 255, 255, .6); font-size: 13px; margin-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .orb-star, .orb-star .orb-ic, .splash-name, .splash-tag, .splash-bar i { animation: none !important; }
+}
