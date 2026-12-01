@@ -4,8 +4,9 @@
 // El panel nunca recibe respuestas individuales: solo totales por grupo calculados en el servidor.
 import { h, mount, star, toast, loading, download, dec, errBox, showErr, busy, ago, confirmInline } from "../ui.js";
 import { sb, errMsg } from "../sb.js";
+import { face, check } from "../faces.js";
 
-const FACES = [["😣", "Muy mal"], ["😕", "Mal"], ["😐", "Normal"], ["🙂", "Bien"], ["😄", "Muy bien"]];
+const FACES = [[1, "Muy mal"], [2, "Mal"], [3, "Normal"], [4, "Bien"], [5, "Muy bien"]];
 const GAD = [
   "Sentirte nervioso, ansioso o con los nervios de punta",
   "No poder dejar de preocuparte o no poder controlar la preocupación",
@@ -95,7 +96,7 @@ export async function surveyStudent(root) {
         h("h1", { class: "sm" }, info.title),
         info.institution ? h("p", { class: "lede" }, info.institution) : null,
         info.intro ? h("p", { class: "ink2" }, info.intro) : null,
-        h("div", { class: "survey-badges" }, h("span", null, "🔒 Anónima"), h("span", null, `⏱ ${mins} a ${mins + 1} minutos`), h("span", null, "🙋 Voluntaria")),
+        h("div", { class: "survey-badges" }, h("span", null, "Anónima"), h("span", null, `${mins} a ${mins + 1} minutos`), h("span", null, "Voluntaria")),
         h("p", { class: "small ink2" }, "No pedimos tu nombre. Nadie, ni tus profes ni la psicóloga, puede saber qué respondiste: los resultados se ven solo por grupo, y solo si respondieron al menos cinco personas."),
         already ? h("p", { class: "note" }, "En este celular ya se respondió. Si eres otra persona, puedes empezar igual.") : null,
         h("button", { type: "button", class: "btn block big", onclick: next }, "Empezar"));
@@ -124,7 +125,7 @@ export async function surveyStudent(root) {
         h("div", { class: "moods" }, FACES.map(([f, t], v) => h("button", {
           type: "button", class: "mood", "aria-pressed": String(A.mood === v + 1), "aria-label": t,
           onclick: () => { A.mood = v + 1; paint(); setTimeout(next, 200); },
-        }, f, h("small", null, t)))),
+        }, face(f), h("small", null, t)))),
         h("div", { class: "row between" }, backBtn(), h("span", { class: "tiny muted" }, "Toca una carita")));
     } else if (s.startsWith("gad")) {
       const q = Number(s.slice(3));
@@ -184,7 +185,7 @@ export async function surveyStudent(root) {
   function thanks(talk) {
     bar.firstChild.style.width = "100%";
     mount(card,
-      h("div", { class: "survey-done" }, "✓"),
+      h("div", { class: "survey-done" }, check()),
       h("h1", { class: "sm center" }, "¡Gracias por responder!"),
       h("p", { class: "lede center" }, "Tus respuestas ayudan a que el colegio cuide mejor a todos."),
       talk ? h("div", { class: "note" }, "Parece que estos días han sido pesados. No tienes que cargarlo solo: puedes hablar con la psicóloga del colegio o con alguien de confianza.") : null,
@@ -288,7 +289,7 @@ export async function surveyPanel(root) {
         prev.set(c, n);
         const ok = n >= R.min_k;
         return h("div", { class: "live-tile" + (n ? " on" : "") + (bumped ? " bump" : "") + (!R.courses.includes(c) ? " old" : "") },
-          h("div", { class: "row between" }, h("b", null, c), ok ? h("span", { class: "pill p-ok" }, "✓ " + R.min_k + "+") : null),
+          h("div", { class: "row between" }, h("b", null, c), ok ? h("span", { class: "pill p-ok" }, R.min_k + "+") : null),
           h("div", { class: "live-n num" }, String(n)),
           h("span", { class: "tiny muted" }, n ? "Última respuesta " + ago(x.last_at) : "Aún no empieza"));
       }));
@@ -348,7 +349,7 @@ export async function surveyPanel(root) {
       blocks.push(h("div", { class: "card stack" }, h("h3", null, "¿Cómo se sienten?"),
         h("div", { class: "facebars" }, O.mood_dist.map((c, v) => {
           const b = h("i", { class: "m" + v }); b.style.height = (c / mx) * 100 + "%";
-          return h("div", { class: "fb" }, h("span", { class: "fbv" }, String(c)), b, h("span", { class: "fbf" }, FACES[v][0]), h("span", { class: "tiny muted" }, FACES[v][1]));
+          return h("div", { class: "fb" }, h("span", { class: "fbv" }, String(c)), b, h("span", { class: "fbf" }, face(v + 1)), h("span", { class: "tiny muted" }, FACES[v][1]));
         }))));
     }
     if (O.gad_n) {
@@ -423,7 +424,7 @@ export async function surveyPanel(root) {
     const courseBox = h("div", { class: "chips" });
     const addIn = h("input", { class: "input", maxlength: 30, placeholder: "Ejemplo: 5to A", id: "qs-add" });
     const drawCourses = () => mount(courseBox, courses.length
-      ? courses.map((c, i) => h("button", { type: "button", class: "chip-t", "aria-pressed": "true", title: "Quitar", onclick: () => { courses.splice(i, 1); drawCourses(); } }, c, " ✕"))
+      ? courses.map((c, i) => h("button", { type: "button", class: "chip-t", "aria-pressed": "true", title: "Quitar", onclick: () => { courses.splice(i, 1); drawCourses(); } }, c, " ×"))
       : h("span", { class: "small muted" }, "Todavía no hay cursos."));
     const add = () => {
       addIn.value.split(/[,\n]/).map((s) => s.trim()).filter(Boolean).forEach((c) => { if (!courses.includes(c) && courses.length < 60) courses.push(c); });
@@ -544,7 +545,7 @@ export async function surveyPanel(root) {
       } catch { /* nada que cerrar */ }
     }
     const ov = h("div", { class: "proj", role: "dialog", "aria-modal": "true", "aria-label": "QR en pantalla completa" },
-      h("button", { type: "button", class: "btn proj-x", onclick: close }, "✕ Salir"),
+      h("button", { type: "button", class: "btn proj-x", onclick: close }, "Salir"),
       h("div", { class: "proj-in", onclick: (e) => e.stopPropagation() },
         h("div", { class: "proj-qr" }, svg),
         h("div", { class: "proj-side" },

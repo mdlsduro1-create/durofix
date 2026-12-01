@@ -1,6 +1,7 @@
 // Página de inicio y política de privacidad.
 import { h, mount, star, icon, eyebrow, tabs, LEVEL, dec } from "../ui.js";
 import { state } from "../main.js";
+import { face } from "../faces.js";
 
 const link = (href, text, cls = "btn") => h("a", { class: cls, href, "data-link": "" }, text);
 
@@ -87,7 +88,7 @@ export async function landing(root) {
 }
 
 function heroCard() {
-  const faces = ["😣", "😕", "😐", "🙂", "😄"];
+  const faces = [1, 2, 3, 4, 5];
   const out = h("p", { class: "small muted mt", "aria-live": "polite" }, "Toca una cara para ver qué ocurre con tu respuesta.");
   const moods = h("div", { class: "moods" }, faces.map((f, i) => h("button", {
     class: "mood", type: "button", "aria-pressed": "false", "aria-label": "Valor " + (i + 1),
@@ -96,7 +97,7 @@ function heroCard() {
       e.currentTarget.setAttribute("aria-pressed", "true");
       out.textContent = `Se guarda el valor ${i + 1} con una huella de hoy. Tu nombre no viaja con él, y mañana la huella será otra.`;
     },
-  }, f, h("small", null, ["Muy mal", "Mal", "Normal", "Bien", "Muy bien"][i]))));
+  }, face(f), h("small", null, ["Muy mal", "Mal", "Normal", "Bien", "Muy bien"][i]))));
   return h("div", { class: "card" },
     eyebrow("Así lo ve el estudiante"),
     h("h3", null, "¿Cómo te sientes hoy?"),
@@ -113,7 +114,7 @@ const q = (t, d) => h("details", { class: "faq" }, h("summary", null, t), h("p",
 function simulator() {
   const K = 5;
   const pool = [4, 3, 5, 2, 4, 3, 4, 2, 5, 3, 4, 1];
-  const facesFor = (v) => ["😣", "😕", "😐", "🙂", "😄"][v - 1];
+  const facesFor = (v) => face(v, "face sm");
   const range = h("input", { type: "range", min: 0, max: 12, value: 3, class: "input", "aria-label": "Respuestas del curso" });
   const nOut = h("b", { class: "num" });
   const tile = h("div", { class: "sim-tile" });

@@ -4,8 +4,9 @@ import { rpc, errMsg } from "../sb.js";
 import { panelHead } from "./app.js";
 import { READINGS, tipOfDay, GAMES, playGame, stopGame, gameCard } from "./games.js";
 import { studentChat } from "./chat.js";
+import { face } from "../faces.js";
 
-const FACES = [["😣", "Muy mal"], ["😕", "Mal"], ["😐", "Normal"], ["🙂", "Bien"], ["😄", "Muy bien"]];
+const FACES = [[1, "Muy mal"], [2, "Mal"], [3, "Normal"], [4, "Bien"], [5, "Muy bien"]];
 const GAD = [
   "Sentirte nervioso, ansioso o con los nervios de punta",
   "No poder dejar de preocuparte o no poder controlar la preocupación",
@@ -99,7 +100,7 @@ function moodCard(a, go) {
         } catch (err) { toast(errMsg(err)); }
         finally { moods.querySelectorAll("button").forEach((x) => { x.disabled = false; }); }
       },
-    }, f, h("small", null, t))));
+    }, face(f), h("small", null, t))));
   if (value) after(value <= 2, true);
   return h("div", { class: "card" },
     h("div", { class: "row between" }, eyebrow("Registro de ánimo"), h("span", { class: "pill p-line" }, "Abierto hasta las " + a.until)),

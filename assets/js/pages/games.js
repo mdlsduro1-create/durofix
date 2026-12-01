@@ -122,7 +122,7 @@ function grounding(stage) {
   const txt = h("p", { class: "ink2" });
   const next = h("button", { class: "btn sm", type: "button", onclick: () => { i++; paint(); } }, "Siguiente");
   const paint = () => {
-    if (i >= steps.length) { big.textContent = "✓"; txt.textContent = "Volviste al presente. Respira hondo una vez más."; next.hidden = true; return; }
+    if (i >= steps.length) { big.textContent = "Listo"; txt.textContent = "Volviste al presente. Respira hondo una vez más."; next.hidden = true; return; }
     big.textContent = steps[i][0]; txt.textContent = "Nombra " + steps[i][1] + ".";
   };
   mount(stage, h("div", { class: "game breath" }, big, txt, h("div", { class: "row centered" }, next, closeBtn(stage))));
@@ -154,7 +154,7 @@ function bubbles(stage) {
 }
 
 function memory(stage) {
-  const icons = ["🌿", "🌙", "⭐", "🌊", "☁️", "🍃"];
+  const icons = ["●", "■", "▲", "◆", "○", "□"];
   const deck = [...icons, ...icons].map((e, i) => ({ e, i, open: false, done: false })).sort(() => Math.random() - .5);
   let first = null, lock = false, moves = 0, found = 0;
   const grid = h("div", { class: "mem-grid" });
