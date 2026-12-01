@@ -63,6 +63,11 @@ export async function surveyStudent(root) {
   if (!info.is_open) return screen(root, "La encuesta no está abierta", "Todavía no empezó o ya terminó. Si crees que es un error, avisa a tu profesor o profesora.");
 
   const A = { course: null, sex: null, age: null, mood: null, gad: Array(7).fill(null), weekly: null, chat: null, worries: new Set() };
+  // Enlace por curso: /encuesta?c=CODIGO&curso=5to%20Sociales deja el curso ya elegido.
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const wanted = norm(new URLSearchParams(location.search).get("curso"));
+  const fixedCourse = wanted ? info.courses.find((c) => norm(c) === wanted) || null : null;
+  if (fixedCourse) A.course = fixedCourse;
   const steps = ["intro", "about"];
   if (info.ask_mood) steps.push("mood");
   if (info.ask_gad) GAD.forEach((_, i) => steps.push("gad" + i));
@@ -106,7 +111,9 @@ export async function surveyStudent(root) {
       };
       mount(card,
         h("p", { class: "eyebrow" }, star(), "Primero"),
-        group("¿En qué curso estás?", info.courses.map((c) => [c, c]), "course"),
+        fixedCourse
+          ? h("div", { class: "stack tight" }, h("p", { class: "survey-q" }, "Tu curso"), h("div", { class: "chips survey-chips" }, h("span", { class: "chip-t", "aria-pressed": "true" }, fixedCourse)))
+          : group("¿En qué curso estás?", info.courses.map((c) => [c, c]), "course"),
         info.ask_profile ? group("Eres…", SEX, "sex") : null,
         info.ask_profile ? group("¿Cuántos años tienes? (opcional)", [...AGES.map((a) => [a, String(a)]), [null, "Prefiero no decir"]], "age") : null,
         go);
