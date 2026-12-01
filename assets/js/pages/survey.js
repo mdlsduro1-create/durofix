@@ -5,6 +5,7 @@
 import { h, mount, star, toast, loading, download, dec, errBox, showErr, busy, ago, confirmInline } from "../ui.js";
 import { sb, errMsg } from "../sb.js";
 import { face, check } from "../faces.js";
+import { burstFrom } from "../fx.js";
 
 const FACES = [[1, "Muy mal"], [2, "Mal"], [3, "Normal"], [4, "Bien"], [5, "Muy bien"]];
 const GAD = [
@@ -195,6 +196,7 @@ export async function surveyStudent(root) {
         h("p", { class: "small" }, "Línea gratuita 800 11 30 40 · WhatsApp 77797667")),
       h("p", { class: "small ink2 center" }, "Un tip: respira lento contando hasta 4 al tomar aire y hasta 6 al soltarlo. Repite tres veces."),
       h("button", { type: "button", class: "btn soft block", onclick: () => location.reload() }, "Otra persona va a responder en este celular"));
+    requestAnimationFrame(() => setTimeout(() => burstFrom(card.querySelector(".survey-done"), 22, 150), 180));
   }
   paint();
 }

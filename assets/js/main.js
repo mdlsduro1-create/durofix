@@ -2,6 +2,7 @@
 import { h, mount, star, initTips, toast, loading } from "./ui.js";
 import { sb, rpc } from "./sb.js";
 import { configured, CONFIG } from "./config.js";
+import { initFx } from "./fx.js";
 
 const routes = {
   "/": () => import("./pages/landing.js").then((m) => m.landing),
@@ -113,6 +114,7 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("popstate", render);
 initTips();
+initFx();
 
 (async function boot() {
   if (configured()) {
